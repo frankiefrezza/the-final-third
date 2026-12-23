@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
     <!-- Cache-Busting Meta Tags to prevent aggressive browser caching during development -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -268,7 +268,7 @@
         }
         
         body { font-family: var(--font-sans); background-color: var(--bg-base); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; min-height: 100dvh; transition: background-color 0.3s; }
-        #app-container { width: 100%; max-width: 430px; background-color: var(--bg-base); min-height: 100vh; min-height: 100dvh; position: relative; display: flex; flex-direction: column; overflow-x: hidden; box-shadow: 0 0 40px var(--shadow-strong); transition: background-color 0.3s; }
+        #app-container { width: 100%; max-width: 100%; background-color: var(--bg-base); min-height: 100vh; min-height: 100dvh; position: relative; display: flex; flex-direction: column; overflow-x: hidden; box-shadow: 0 0 40px var(--shadow-strong); transition: background-color 0.3s; }
         .app-environment { display: none; width: 100%; min-height: 100vh; flex-direction: column; }
         .app-environment.active { display: flex; }
 
@@ -489,7 +489,7 @@
             z-index: 2;
             position: relative;
             width: 100%;
-            max-width: 400px;
+            max-width: 100%;
         }
 
         .beta-card-minimal i {
@@ -514,7 +514,7 @@
             line-height: 1.4;
         }
 
-        .auth-view { display: none; width: 100%; max-width: 400px; }
+        .auth-view { display: none; width: 100%; max-width: 100%; }
         .auth-view.active { display: block; }
         .auth-link { color: var(--leather); font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; margin-top: 16px; display: inline-block; }
         .auth-link:hover { text-decoration: underline; }
@@ -528,98 +528,105 @@
         .btn-secondary { width: 100%; background: transparent; color: var(--text-dim); padding: 16px; border-radius: 12px; font-size: 14px; font-weight: 700; border: 1px dashed var(--border-subtle); cursor: pointer; transition: all 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; font-family: var(--font-sans); margin-bottom: 16px; }
         .btn-secondary.attached { background: var(--surface-04dp); color: var(--leather); border: 1px solid var(--leather); border-style: solid; }
 
-                    /* --- PERSISTENT HEADER (LAYER 1) --- */
+        /* --- PERSISTENT HEADER (LAYER 1) - FLICKER-FREE --- */
         .dash-header {
             text-align: center;
-            /* TIGHTENED: Reduced top and bottom padding to eliminate dead space */
             padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 12px 16px;
             background: var(--bg-base);
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+            transition: opacity 0.22s ease;
             position: relative;
             z-index: 5;
+            transform: translateZ(0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
         }
 
         body.app-scrolled .dash-header {
-            transform: translateY(-100%) !important; /* Forces it entirely off the top of the screen */
-            opacity: 0 !important;
+            opacity: 0;
             pointer-events: none;
         }
 
-       /* --- DYNAMIC TITLE (LAYER 2) --- */
+        /* --- DYNAMIC TITLE (LAYER 2) - FLICKER-FREE --- */
         .greeting { font-family: var(--font-serif); color: var(--text-main); margin-bottom: 0; position: relative; }
-        
-                    #layer-2-container {
-            z-index: 10 !important; 
-            transition: background 0.3s, border-radius 0.3s ease, box-shadow 0.3s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            position: sticky; 
+
+        #layer-2-container {
+            z-index: 10 !important;
+            transition: background-color 0.22s ease, border-bottom-color 0.22s ease, box-shadow 0.22s ease;
+            position: sticky;
             top: 0;
-            /* TIGHTENED: Bottom padding cut to 24px */
-            padding: var(--layer2-pt, 12px) 24px 24px 24px; 
+            border-bottom: 1px solid transparent;
+            padding: var(--layer2-pt, 12px) 24px 24px 24px;
+            transform: translateZ(0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
         }
 
         #layer-2-container::before {
             content: '';
             position: absolute;
-            bottom: 100%; 
-            left: 0; 
+            bottom: 100%;
+            left: 0;
             right: 0;
-            height: 150px; 
+            height: 150px;
             background: var(--layer2-grad-start);
             opacity: 0;
-            transition: opacity 0.3s;
+            transition: opacity 0.22s ease;
             pointer-events: none;
             z-index: -1;
         }
 
         body.app-scrolled #layer-2-container::before {
-            opacity: 1; 
+            opacity: 1;
         }
 
         body.app-scrolled #layer-2-container {
-            transform: translateY(var(--header-shift)) !important;
             background: var(--layer2-grad-start) !important;
-            backdrop-filter: none; -webkit-backdrop-filter: none;
             border-bottom: 1px solid var(--border-subtle) !important;
-            border-radius: 0 !important; 
+            border-radius: 0 !important;
             box-shadow: 0 4px 20px rgba(0,0,0,0.15) !important;
-            padding: var(--layer2-pt, 12px) 24px 24px 24px !important; 
+            padding: var(--layer2-pt, 12px) 24px 24px 24px !important;
         }
 
-        /* Humidor & Journal Sticky Glass Headers */
+        /* Humidor & Journal Sticky Headers - CONSTANT GEOMETRY (NO REFLOW FLICKER) */
         .sticky-glass-header {
-            position: sticky; top: -16px; z-index: 10;
-            padding: 16px 0 16px 0; margin: -16px 0 16px 0; 
-            background: var(--bg-base); transition: background 0.3s, border-color 0.3s;
+            position: sticky; top: 0; z-index: 10;
+            padding: 12px 16px 12px 16px; margin: 0 -16px 16px -16px;
+            background: var(--bg-base);
+            transition: background-color 0.22s ease, border-bottom-color 0.22s ease, box-shadow 0.22s ease;
             border-bottom: 1px solid transparent;
+            transform: translateZ(0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
         }
-        
+
         body.app-scrolled .sticky-glass-header {
             background: var(--bg-base);
-            backdrop-filter: none; -webkit-backdrop-filter: none;
             border-bottom: 1px solid var(--border-subtle);
-            margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px;
             box-shadow: 0 4px 16px rgba(0,0,0,0.1);
         }
 
         #dynamic-layer-2-title {
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
             display: inline-block;
-            transform-origin: left center; 
+            transform-origin: left center;
+            will-change: transform;
         }
 
         body.app-scrolled #dynamic-layer-2-title {
-            transform: scale(0.8) translateY(2px);
+            transform: scale(0.85);
         }
 
         #dynamic-layer-2-subtitle {
-            transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             display: block;
+            overflow: hidden;
+            max-height: 28px;
+            opacity: 1;
+            transition: opacity 0.2s ease, max-height 0.24s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         body.app-scrolled #dynamic-layer-2-subtitle {
-            opacity: 0 !important;
-            transform: translateY(-10px);
-            position: absolute;
+            opacity: 0;
+            max-height: 0;
             pointer-events: none;
         }
 
@@ -1046,7 +1053,7 @@
 
                 .bottom-dock { 
             width: calc(100% - 32px); 
-            max-width: 390px; 
+            max-width: 100%; 
             background: var(--surface-08dp); 
             border: 1px solid var(--border-subtle); 
             border-radius: 32px; 
@@ -1163,6 +1170,71 @@
         /* Specifically adjust Desaturated Danger for Material Dark Accessibility */
         .text-danger { color: var(--danger); }
 
+        /* 1. Prevent padding from ever pushing elements wider than the screen */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* 2. Full-bleed edge-to-edge screen on EVERY device (iPhone, iPad, Mac) */
+html, body {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+}
+
+/* 3. Desktop & iPad layout (screens 768px and wider) */
+@media (min-width: 768px) {
+    /* Keep the login box from stretching too wide while the background fills the screen */
+    #auth-screen > div,
+    .auth-container,
+    .login-card {
+        max-width: 100%;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Expand the main app content area to use desktop screen space */
+    main,
+    .app-container,
+    .tab-content {
+        max-width: 100px;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    /* Keep top sticky header and bottom navigation bar spanning nicely */
+    header, nav, .bottom-nav, .tab-bar {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* Prevent iOS Safari from auto-zooming when tapping inputs */
+input, select, textarea {
+    font-size: 16px !important;
+    max-width: 100%;
+}
+
+/* Keep photos, share cards, and charts from overflowing narrow screens */
+img, canvas, svg {
+    max-width: 100%;
+    height: auto;
+}
+#daily-cigar-display {
+    font-size: clamp(1.1rem, 4.5vw, 1.45rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
     </style>
 </head>
 <body>
@@ -1171,7 +1243,7 @@
 
         <div id="login-environment" class="app-environment active startup-splash">
         
-        <div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; min-height: 90vh; justify-content: flex-start; align-items: center; padding-top: 20px;">
+        <div style="width: 100%; max-width: 100%; display: flex; flex-direction: column; min-height: 90vh; justify-content: flex-start; align-items: center; padding-top: 20px;">
             
             <!-- LOGO & TAGLINE -->
             <img src="final-third-logo.png" class="app-logo-luxury" alt="Final Third Logo">
@@ -1394,6 +1466,36 @@
                         <div id="label-tier-4" onclick="openTimelineModal('tier4')" style="cursor: pointer; transition: opacity 0.3s;">
                             <div style="color: #EF4444; font-size: 11px; font-weight: 700; text-transform: uppercase;">180+ Days</div>
                             <div style="color: var(--text-dim); font-size: 12px; margin-top: 4px;" id="aging-tier-4">0 cigars</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLLECTION INSIGHTS BENTO BOX -->
+                <div class="section-header" style="margin-top: 24px;">
+                    <div class="section-title">Collection Insights</div>
+                    <div class="section-link" onclick="switchTab('view-humidor', 1)">Humidor</div>
+                </div>
+                <div class="glass-bento" id="home-insights-card" style="border-radius: 16px; padding: 16px; margin-bottom: 8px;">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                        <div style="background: var(--surface-01dp); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px;">
+                            <div style="font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.6px;">Humidor Value</div>
+                            <div id="insight-total-value" style="font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--gold); margin-top: 4px;">$0.00</div>
+                            <div id="insight-avg-price" style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">Avg $0.00 / stick</div>
+                        </div>
+                        <div style="background: var(--surface-01dp); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px;">
+                            <div style="font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.6px;">Avg Rating</div>
+                            <div id="insight-avg-rating" style="font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--mint); margin-top: 4px;">—</div>
+                            <div id="insight-total-smokes" style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">0 smokes logged</div>
+                        </div>
+                        <div style="background: var(--surface-01dp); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px;">
+                            <div style="font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.6px;">Top Wrapper</div>
+                            <div id="insight-top-wrapper" style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">—</div>
+                            <div id="insight-top-wrapper-sub" style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">No rated wrappers</div>
+                        </div>
+                        <div style="background: var(--surface-01dp); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px;">
+                            <div style="font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.6px;">Most Smoked</div>
+                            <div id="insight-top-brand" style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">—</div>
+                            <div id="insight-top-brand-sub" style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">0 sessions</div>
                         </div>
                     </div>
                 </div>
@@ -2156,7 +2258,28 @@
                     </div>
                 </div>
 
-                                <!-- Feedback & Support Button -->
+                <!-- Data Backup & Export Card -->
+                <div class="glass-bento" style="border-radius: 16px; padding: 16px; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                        <div style="background: rgba(var(--leather-rgb), 0.15); width: 36px; height: 36px; border-radius: 10px; display: flex; justify-content: center; align-items: center; color: var(--leather);">
+                            <i class="fa-solid fa-download"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 800; color: var(--text-main); font-size: 15px;">Backup & Export</div>
+                            <div style="font-size: 12px; color: var(--text-dim); font-weight: 600; margin-top: 2px;">Download your humidor & journal data</div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <button class="btn-secondary" style="margin-bottom: 0; padding: 10px; font-size: 11px;" onclick="exportUserDataJSON()">
+                            <i class="fa-solid fa-file-code"></i> Export JSON
+                        </button>
+                        <button class="btn-secondary" style="margin-bottom: 0; padding: 10px; font-size: 11px;" onclick="exportUserDataCSV()">
+                            <i class="fa-solid fa-file-csv"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feedback & Support Button -->
                 <div class="glass-bento" style="border-radius: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 16px; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;" onclick="openFeedbackModal()" onmousedown="this.style.transform='scale(0.96)'; this.style.opacity='0.7';" onmouseup="this.style.transform='scale(1)'; this.style.opacity='1';" onmouseleave="this.style.transform='scale(1)'; this.style.opacity='1';" ontouchstart="this.style.transform='scale(0.96)'; this.style.opacity='0.7';" ontouchend="this.style.transform='scale(1)'; this.style.opacity='1';">
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <div style="background: rgba(var(--leather-rgb), 0.15); width: 36px; height: 36px; border-radius: 10px; display: flex; justify-content: center; align-items: center; color: var(--leather);">
@@ -2925,6 +3048,9 @@
             localStorage.setItem('finalThirdNotificationsPref', 'disabled');
         } else {
             localStorage.setItem('finalThirdNotificationsPref', 'enabled');
+            if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission().catch(() => {});
+            }
         }
         window.applyNotificationsPreference();
     };
@@ -3400,7 +3526,6 @@
                 await updateDoc(doc(db, "app_data", "cigar_library"), {
                     list: arrayUnion(brandName)
                 });
-                console.log(`New brand added to global library: ${brandName}`);
             } catch (error) {
                 console.error("Failed to update global brand library. Check Firestore rules.", error);
             }
@@ -3499,7 +3624,11 @@
         document.getElementById('log-cut').selectedIndex = 0;
         document.getElementById('log-light').selectedIndex = 0;
         document.getElementById('log-pairing').value = '';
-        document.getElementById('log-rating').selectedIndex = 0;
+        const defaultRating = 8.5; // match the default value on #log-rating-slider
+document.getElementById('log-rating').value = defaultRating;
+document.getElementById('log-rating-slider').value = defaultRating;
+syncRatingSlider(defaultRating);
+
         document.getElementById('log-notes').value = '';
         document.getElementById('log-share-local').checked = false; 
         document.getElementById('log-share-global').checked = false; 
@@ -3810,10 +3939,13 @@
 
     // 5. Interactive Rating Slider Sync
     window.syncRatingSlider = function(val) {
-        const score = parseFloat(val).toFixed(2);
-        document.getElementById('rating-slider-display').innerText = score;
-        document.getElementById('log-rating').value = score;
-    };
+    const slider = document.getElementById('log-rating-slider');
+    const raw = val !== undefined ? val : slider.value;
+    const score = parseFloat(raw).toFixed(2);
+    document.getElementById('rating-slider-display').innerText = score;
+    document.getElementById('log-rating').value = score;
+};
+
 
 
     // --- AGING NOTIFICATION ALERT ENGINE ---
@@ -4198,8 +4330,9 @@
     };
 
     window.switchTab = function(targetViewId, dockIndex) {
+        document.body.classList.remove('app-scrolled');
         window.currentStage = 0;
-        document.body.classList.remove('header-stage-1', 'header-stage-2');
+document.body.classList.remove('app-scrolled');
         
         document.querySelectorAll('.view-section').forEach(el => {
             el.classList.remove('active');
@@ -4422,7 +4555,7 @@
         return `
         <div class="swipe-container" style="margin-bottom: 8px; border-radius: 12px;">
             <div class="swipe-actions">
-                <button class="swipe-action-btn swipe-action-delete" style="width: 140px;" onclick="removeFriend('${uid}', '${escapeHTML(name)}')">
+                <button class="swipe-action-btn swipe-action-delete" style="width: 140px;" onclick="removeFriend('${uid}', '${escapeHTML(name).replace(/'/g, "\\'")}')">
                     <i class="fa-solid fa-user-xmark" style="font-size: 16px; margin-bottom: 4px;"></i> Remove
                 </button>
             </div>
@@ -4644,12 +4777,23 @@
 
     // --- LIKES & COMMENTS ENGINE ---
     window.toggleLike = async function(logId) {
+        if (!auth.currentUser) return;
         const uid = auth.currentUser.uid;
         const log = allPublicLogs.find(l => l.id === logId);
         if (!log) return;
 
         const logRef = doc(db, "journal", logId);
-        const hasLiked = log.likes && log.likes.includes(uid);
+        if (!Array.isArray(log.likes)) log.likes = [];
+        const hasLiked = log.likes.includes(uid);
+
+        // Optimistic UI update
+        const prevLikes = [...log.likes];
+        if (hasLiked) {
+            log.likes = log.likes.filter(id => id !== uid);
+        } else {
+            log.likes.push(uid);
+        }
+        renderLoungeFeed();
 
         try {
             if (hasLiked) {
@@ -4658,6 +4802,8 @@
                 await updateDoc(logRef, { likes: arrayUnion(uid) });
             }
         } catch (error) {
+            log.likes = prevLikes;
+            renderLoungeFeed();
             console.error("Error toggling like:", error);
         }
     };
@@ -4885,10 +5031,12 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
         });
         
                  let filteredLogs = [];
+        if (typeof window.loungeVisibleLimit !== 'number') window.loungeVisibleLimit = 30;
+        const currentUid = auth.currentUser ? auth.currentUser.uid : null;
         if(currentFeedTab === 'friends') {
             filteredLogs = allPublicLogs.filter(log => {
                 // Show ALL posts from you and your friends, whether they are Local or Global
-                return myFriends.includes(log.uid) || log.uid === auth.currentUser.uid;
+                return myFriends.includes(log.uid) || (currentUid && log.uid === currentUid);
             });
         } else {
             // Global tab
@@ -4898,6 +5046,9 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
                 return true;
             });
         }
+        const totalFilteredCount = filteredLogs.length;
+        const hasMoreLoungeLogs = totalFilteredCount > window.loungeVisibleLimit;
+        filteredLogs = filteredLogs.slice(0, window.loungeVisibleLimit);
 
 
         if(filteredLogs.length === 0) {
@@ -5207,7 +5358,16 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
             </div>`;
         });
         
+        if (hasMoreLoungeLogs) {
+            const remaining = totalFilteredCount - filteredLogs.length;
+            html += `<button class="btn-secondary" style="width: 100%; margin-top: 8px; padding: 12px; font-size: 12px;" onclick="loadMoreLoungePosts()"><i class="fa-solid fa-angles-down"></i> Load More (${remaining} older)</button>`;
+        }
         feedList.innerHTML = html;
+    };
+
+    window.loadMoreLoungePosts = function() {
+        window.loungeVisibleLimit = (window.loungeVisibleLimit || 30) + 30;
+        renderLoungeFeed();
     };
 
 
@@ -5218,6 +5378,14 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
         let unsubscribePublicFeed = null;
     let isInitialBoot = true; // Tracks if this is the first app launch
 
+    function cleanupRealtimeListeners() {
+        if (unsubscribeHumidor) { unsubscribeHumidor(); unsubscribeHumidor = null; }
+        if (unsubscribeJournal) { unsubscribeJournal(); unsubscribeJournal = null; }
+        if (unsubscribeUser) { unsubscribeUser(); unsubscribeUser = null; }
+        if (unsubscribeRequests) { unsubscribeRequests(); unsubscribeRequests = null; }
+        if (unsubscribePublicFeed) { unsubscribePublicFeed(); unsubscribePublicFeed = null; }
+    }
+
     onAuthStateChanged(auth, async (user) => {
         if (user) {
             isInitialBoot = false; // Bypass splash delay if already authenticated
@@ -5225,10 +5393,7 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
             document.getElementById('main-environment').style.display = 'flex';
             document.getElementById('main-environment').classList.add('active');
             
-            if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
-                Notification.requestPermission();
-            }
-            
+
             window.updateThemeUI(document.documentElement.getAttribute('data-theme'));
             
                         window.currentUserName = user.displayName || user.email.split('@')[0]; 
@@ -5296,12 +5461,15 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
             document.getElementById('signin-btn').innerHTML = 'Log In <i class="fa-solid fa-arrow-right"></i>';
             document.getElementById('signup-btn').innerHTML = 'Register <i class="fa-solid fa-user-plus"></i>';
 
+            cleanupRealtimeListeners();
+
             unsubscribeHumidor = onSnapshot(query(collection(db, "humidor"), where("uid", "==", user.uid)), (snapshot) => {
                 humidorInventory = [];
                 snapshot.forEach((doc) => { humidorInventory.push({ id: doc.id, ...doc.data() }); });
                 renderHumidor();
                 checkAgingAlerts(humidorInventory);
-            });
+                if (typeof window.renderCollectionInsights === 'function') window.renderCollectionInsights();
+            }, (err) => console.error("Humidor listener error:", err));
 
                         // BULLETPROOF: Filters out string values / legacy keys instantly on fetch
             unsubscribeJournal = onSnapshot(query(collection(db, "journal"), where("uid", "==", user.uid)), (snapshot) => {
@@ -5317,7 +5485,8 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
                     journalHistory.push({ id: doc.id, ...d }); 
                 });
                 renderJournal();
-            });
+                if (typeof window.renderCollectionInsights === 'function') window.renderCollectionInsights();
+            }, (err) => console.error("Journal listener error:", err));
 
 
             unsubscribeUser = onSnapshot(doc(db, "users", user.uid), (docSnap) => {
@@ -5330,7 +5499,7 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
                         renderNetworkModal();
                     }
                 }
-            });
+            }, (err) => console.error("User listener error:", err));
 
 
             unsubscribeRequests = onSnapshot(collection(db, "users", user.uid, "friend_requests"), (snapshot) => {
@@ -5345,31 +5514,33 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
                 if (document.getElementById('network-modal').classList.contains('active')) {
                     renderNetworkModal();
                 }
-            });
+            }, (err) => console.error("Requests listener error:", err));
 
                          // Flag to prevent the toast from firing 50 times when the app first loads
             let isInitialPublicFeedLoad = true;
 
-                          // BULLETPROOF: Also filters out strings from public feeds to prevent UI crashes
+                          // Note: To add server-side limit(50) + orderBy('date', 'desc') later, create a composite Firestore index on journal (isPublic ASC, date DESC).
             unsubscribePublicFeed = onSnapshot(query(collection(db, "journal"), where("isPublic", "==", true)), (snapshot) => {
                 
                 const notifsEnabled = localStorage.getItem('finalThirdNotificationsPref') !== 'disabled';
+                const currentUid = auth.currentUser ? auth.currentUser.uid : null;
 
                 // --- TRIGGER TOAST NOTIFICATIONS ---
-                if (!isInitialPublicFeedLoad && notifsEnabled) {
+                if (!isInitialPublicFeedLoad && notifsEnabled && currentUid) {
                     snapshot.docChanges().forEach((change) => {
-                        const newData = change.doc.data();
+                        const newData = change.doc.data() || {};
+                        const safeBrand = String(newData.brand || "Unknown Cigar");
+                        const isHumidor = safeBrand.startsWith("[New Addition]");
+                        const cleanBrand = isHumidor ? safeBrand.replace("[New Addition] ", "") : safeBrand;
                         
                         // 1. FRIEND POSTED SOMETHING NEW
-                        if (change.type === "added" && newData.uid !== auth.currentUser.uid && myFriends.includes(newData.uid)) {
-                            const isHumidor = newData.brand.startsWith("[New Addition]");
-                            const cleanBrand = isHumidor ? newData.brand.replace("[New Addition] ", "") : newData.brand;
+                        if (change.type === "added" && newData.uid !== currentUid && myFriends.includes(newData.uid)) {
                             const actionText = isHumidor ? "Added to Humidor" : "Smoked";
                             window.showAppToast(newData.avatar, newData.username || "A Friend", `${actionText}: ${cleanBrand}`);
                         }
 
                         // 2. SOMEONE INTERACTED WITH YOUR POST
-                        if (change.type === "modified" && newData.uid === auth.currentUser.uid) {
+                        if (change.type === "modified" && newData.uid === currentUid) {
                             const oldData = allPublicLogs.find(l => l.id === change.doc.id);
                             
                             if (oldData) {
@@ -5378,16 +5549,16 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
                                 
                                 const newComments = newData.comments ? newData.comments.length : 0;
                                 const oldComments = oldData.comments ? oldData.comments.length : 0;
-                                
-                                const cleanBrand = newData.brand.startsWith("[New Addition]") ? newData.brand.replace("[New Addition] ", "") : newData.brand;
 
                                 // Trigger Like Alert
                                 if (newLikes > oldLikes) {
                                     const likerUid = newData.likes[newData.likes.length - 1];
-                                    if (likerUid !== auth.currentUser.uid) {
+                                    if (likerUid !== currentUid) {
                                         let likerName = "Someone";
-                                        const cachedFriends = JSON.parse(localStorage.getItem('finalThirdFriendsCache') || '{}');
-                                        if (cachedFriends[likerUid]) likerName = cachedFriends[likerUid].username;
+                                        try {
+                                            const cachedFriends = JSON.parse(localStorage.getItem('finalThirdFriendsCache') || '{}');
+                                            if (cachedFriends && cachedFriends[likerUid]) likerName = cachedFriends[likerUid].username || "Someone";
+                                        } catch (_) {}
                                         
                                         window.showAppToast('app-icon.png', 'New Like', `${likerName} liked your ${cleanBrand}`);
                                     }
@@ -5396,8 +5567,8 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
                                 // Trigger Comment Alert
                                 if (newComments > oldComments) {
                                     const latestComment = newData.comments[newData.comments.length - 1];
-                                    if (latestComment.uid !== auth.currentUser.uid) {
-                                        window.showAppToast(latestComment.avatar || 'app-icon.png', 'New Comment', `${latestComment.username} commented: "${latestComment.text}"`);
+                                    if (latestComment && latestComment.uid !== currentUid) {
+                                        window.showAppToast(latestComment.avatar || 'app-icon.png', 'New Comment', `${latestComment.username || "Someone"} commented: "${latestComment.text || ""}"`);
                                     }
                                 }
                             }
@@ -5421,7 +5592,7 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
                 }
                 
                 isInitialPublicFeedLoad = false;
-            });
+            }, (err) => console.error("Public feed listener error:", err));
 
 
                 } else {
@@ -5457,11 +5628,7 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
             document.getElementById('delete-email').value = '';
             document.getElementById('delete-password').value = '';
             
-            if(unsubscribeHumidor) unsubscribeHumidor();
-            if(unsubscribeJournal) unsubscribeJournal();
-            if(unsubscribeUser) unsubscribeUser();
-            if(unsubscribeRequests) unsubscribeRequests();
-            if(unsubscribePublicFeed) unsubscribePublicFeed();
+            cleanupRealtimeListeners();
         }
     });
 
@@ -5550,11 +5717,11 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
 
         
         if (cigar.acquiredDate) {
-            document.getElementById('vault-date').value = new Date(cigar.acquiredDate).toISOString().split('T')[0];
-        }
-        if (cigar.targetDate) {
-            document.getElementById('vault-target-date').value = new Date(cigar.targetDate).toISOString().split('T')[0];
-        }
+    const acqObj = new Date(cigar.acquiredDate);
+    document.getElementById('vault-date').value = acqObj.toISOString().split('T')[0];
+    acqObj.setDate(acqObj.getDate() + 7);
+    document.getElementById('vault-target-date').min = acqObj.toISOString().split('T')[0];
+}
         
         currentVaultImage = cigar.image || null;
         const photoBtn = document.getElementById('vault-photo-btn');
@@ -6090,7 +6257,11 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
         document.getElementById('log-cut').value = log.cut !== 'N/A' ? log.cut : '';
         document.getElementById('log-light').value = log.light !== 'N/A' ? log.light : '';
         document.getElementById('log-pairing').value = log.pairing !== 'None' ? log.pairing : '';
-        document.getElementById('log-rating').value = log.rating || '';
+        const savedRating = log.rating || 8.5; // match whatever variable & default editJournalLog uses
+document.getElementById('log-rating').value = savedRating;
+document.getElementById('log-rating-slider').value = savedRating;
+syncRatingSlider(savedRating);
+
                 document.getElementById('log-notes').value = log.notes !== 'No notes.' ? log.notes : '';
         
         // Backward compatibility handling for older posts without shareScope
@@ -6762,7 +6933,6 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
                 window.customAlert("Share text copied to clipboard!", "Copied");
             }
         } catch (err) {
-            console.log("Share cancelled or failed.", err);
         } finally {
             btn.innerHTML = originalHtml;
             btn.style.pointerEvents = 'auto';
@@ -6773,38 +6943,169 @@ document.querySelectorAll('[id^="feed-container-"]').forEach(el => {
         // --- BUTTER-SMOOTH STICKY SCROLL ENGINE ---
     let scrollTicking = false;
 
-    window.handleAppScroll = function(e) {
-        if (!scrollTicking) {
-            window.requestAnimationFrame(() => {
-                const st = e.target.scrollTop;
-                // Only update the DOM if the state actually needs to change
-                if (st > 25) {
-                    if (!document.body.classList.contains('app-scrolled')) {
+        window.handleAppScroll = function(e) {
+            const target = e.target;
+            if (!target || !target.classList || !target.classList.contains('active')) return;
+            if (!scrollTicking) {
+                window.requestAnimationFrame(() => {
+                    const scrollTop = Math.max(0, target.scrollTop || 0);
+                    const isScrolled = document.body.classList.contains('app-scrolled');
+                    if (!isScrolled && scrollTop > 48) {
                         document.body.classList.add('app-scrolled');
-                    }
-                } else {
-                    if (document.body.classList.contains('app-scrolled')) {
+                    } else if (isScrolled && scrollTop < 12) {
                         document.body.classList.remove('app-scrolled');
                     }
-                }
-                scrollTicking = false;
-            });
-            scrollTicking = true;
+                    scrollTicking = false;
+                });
+                scrollTicking = true;
+            }
+        };
+
+        document.querySelectorAll('.view-section').forEach(section => {
+            section.addEventListener('scroll', window.handleAppScroll, { passive: true });
+        });
+    
+    // --- COLLECTION INSIGHTS ENGINE ---
+    window.renderCollectionInsights = function() {
+        const totalValEl = document.getElementById('insight-total-value');
+        const avgPriceEl = document.getElementById('insight-avg-price');
+        const avgRatingEl = document.getElementById('insight-avg-rating');
+        const totalSmokesEl = document.getElementById('insight-total-smokes');
+        const topWrapperEl = document.getElementById('insight-top-wrapper');
+        const topWrapperSubEl = document.getElementById('insight-top-wrapper-sub');
+        const topBrandEl = document.getElementById('insight-top-brand');
+        const topBrandSubEl = document.getElementById('insight-top-brand-sub');
+        if (!totalValEl || !avgRatingEl) return;
+
+        let totalValue = 0;
+        let totalQty = 0;
+        (humidorInventory || []).forEach(item => {
+            const qty = Math.max(0, parseInt(item.quantity, 10) || 1);
+            const price = parseFloat(item.price || item.unitPrice || item.cost) || 0;
+            totalQty += qty;
+            if (price > 0) totalValue += price * qty;
+        });
+        totalValEl.innerText = `$${totalValue.toFixed(2)}`;
+        avgPriceEl.innerText = totalQty > 0 && totalValue > 0
+            ? `Avg $${(totalValue / totalQty).toFixed(2)} / stick`
+            : `${totalQty} stick${totalQty === 1 ? '' : 's'} tracked`;
+
+        const logs = journalHistory || [];
+        const rated = logs.filter(l => typeof l.rating === 'number' && !isNaN(l.rating));
+        const avgRating = rated.length > 0 ? rated.reduce((s, l) => s + l.rating, 0) / rated.length : null;
+        avgRatingEl.innerText = avgRating !== null ? avgRating.toFixed(1) : '—';
+        totalSmokesEl.innerText = `${logs.length} smoke${logs.length === 1 ? '' : 's'} logged`;
+
+        const wrapperStats = {};
+        rated.forEach(l => {
+            const w = (l.wrapper || '').trim();
+            if (!w) return;
+            if (!wrapperStats[w]) wrapperStats[w] = { sum: 0, count: 0 };
+            wrapperStats[w].sum += l.rating;
+            wrapperStats[w].count += 1;
+        });
+        let bestWrapper = null;
+        let bestWrapperAvg = -1;
+        Object.entries(wrapperStats).forEach(([w, st]) => {
+            const avg = st.sum / st.count;
+            if (avg > bestWrapperAvg) { bestWrapperAvg = avg; bestWrapper = { name: w, avg, count: st.count }; }
+        });
+        if (bestWrapper) {
+            topWrapperEl.innerText = bestWrapper.name;
+            topWrapperSubEl.innerText = `Avg ${bestWrapper.avg.toFixed(1)} (${bestWrapper.count} log${bestWrapper.count === 1 ? '' : 's'})`;
+        } else {
+            topWrapperEl.innerText = '—';
+            topWrapperSubEl.innerText = 'No rated wrappers';
+        }
+
+        const brandCounts = {};
+        logs.forEach(l => {
+            const b = (l.brand || '').trim();
+            if (!b) return;
+            brandCounts[b] = (brandCounts[b] || 0) + 1;
+        });
+        let topBrand = null;
+        Object.entries(brandCounts).forEach(([b, cnt]) => {
+            if (!topBrand || cnt > topBrand.count) topBrand = { name: b, count: cnt };
+        });
+        if (topBrand) {
+            topBrandEl.innerText = topBrand.name;
+            topBrandSubEl.innerText = `${topBrand.count} session${topBrand.count === 1 ? '' : 's'}`;
+        } else {
+            topBrandEl.innerText = '—';
+            topBrandSubEl.innerText = '0 sessions';
         }
     };
 
-    document.querySelectorAll('.view-section').forEach(section => {
-        section.addEventListener('scroll', window.handleAppScroll, { passive: true });
-    });
+    // --- BACKUP & EXPORT ENGINE ---
+    function downloadTextFile(filename, text, mimeType) {
+        const blob = new Blob([text], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }, 100);
+    }
 
-
-    const originalSwitchTab = window.switchTab;
-    window.switchTab = function(targetViewId, dockIndex) {
-        document.body.classList.remove('app-scrolled');
-        originalSwitchTab(targetViewId, dockIndex); 
+    window.exportUserDataJSON = function() {
+        const stamp = new Date().toISOString().slice(0, 10);
+        const payload = {
+            app: "The Final Third",
+            exportedAt: new Date().toISOString(),
+            humidorCount: (humidorInventory || []).length,
+            journalCount: (journalHistory || []).length,
+            humidor: humidorInventory || [],
+            journal: journalHistory || []
+        };
+        downloadTextFile(`the-final-third-backup-${stamp}.json`, JSON.stringify(payload, null, 2), 'application/json');
+        window.showAppToast('app-icon.png', 'Backup Ready', 'JSON export downloaded');
     };
 
+    window.exportUserDataCSV = function() {
+        const stamp = new Date().toISOString().slice(0, 10);
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = [
+            ['Type', 'Date', 'Brand', 'Line/Name', 'Vitola', 'Wrapper', 'Binder', 'Filler', 'Origin', 'Qty', 'Price', 'Rating', 'Pairing', 'Notes'].map(esc).join(',')
+        ];
+        (humidorInventory || []).forEach(h => {
+            rows.push([
+                'Humidor', h.dateAdded || h.date || '', h.brand || '', h.name || h.line || '',
+                h.vitola || '', h.wrapper || '', h.binder || '', h.filler || '',
+                h.origin || '', h.quantity ?? 1, h.price ?? h.unitPrice ?? '', '', '', h.notes || ''
+            ].map(esc).join(','));
+        });
+        (journalHistory || []).forEach(j => {
+            rows.push([
+                'Journal', j.date || '', j.brand || '', j.name || j.line || '',
+                j.vitola || '', j.wrapper || '', j.binder || '', j.filler || '',
+                j.origin || '', 1, '', j.rating ?? '', j.pairing || '', j.notes || ''
+            ].map(esc).join(','));
+        });
+        downloadTextFile(`the-final-third-backup-${stamp}.csv`, rows.join('\n'), 'text/csv;charset=utf-8;');
+        window.showAppToast('app-icon.png', 'Backup Ready', 'CSV export downloaded');
+    };
 
+    // --- SERVICE WORKER REGISTRATION & UPDATE ALERT ---
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').then((reg) => {
+                reg.addEventListener('updatefound', () => {
+                    const newWorker = reg.installing;
+                    if (!newWorker) return;
+                    newWorker.addEventListener('statechange', () => {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            window.showAppToast('app-icon.png', 'Update Available', 'Refresh to load the latest version.');
+                        }
+                    });
+                });
+            }).catch((err) => console.error('Service worker registration failed:', err));
+        });
+    }
 </script>
 </body>
 </html>
