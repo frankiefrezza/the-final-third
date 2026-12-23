@@ -589,22 +589,38 @@
             padding: var(--layer2-pt, 12px) 24px 24px 24px !important;
         }
 
-        /* Humidor & Journal Sticky Headers - FLUSH AT TOP (-16px matches .view-section padding) */
+        /* Humidor & Journal Sticky Headers - FLUSH AT Y=0 (NO NEGATIVE TOP, NO WEBKIT TRANSFORM BUG) */
         .sticky-glass-header {
-            position: sticky; top: -16px; z-index: 10;
-            padding: 16px 16px 14px 16px; margin: -16px -16px 16px -16px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            padding: 16px 16px 12px 16px;
+            margin: 0 -16px 16px -16px;
             background: var(--bg-base);
-            transition: background-color 0.22s ease, border-bottom-color 0.22s ease, box-shadow 0.22s ease;
             border-bottom: 1px solid transparent;
-            transform: translateZ(0);
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
+            box-shadow: none;
+            transition: background-color 0.2s ease, border-bottom-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease;
         }
 
         body.app-scrolled .sticky-glass-header {
             background: var(--bg-base);
             border-bottom: 1px solid var(--border-subtle);
-            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+            padding: 10px 16px 10px 16px;
+        }
+
+        /* Compact the title inside Aging Timeline / Journal History when scrolled */
+        .sticky-glass-header .section-title {
+            transition: font-size 0.2s ease;
+        }
+        body.app-scrolled .sticky-glass-header .section-title {
+            font-size: 18px;
+        }
+        .sticky-glass-header > div:nth-child(2) {
+            transition: margin-top 0.2s ease;
+        }
+        body.app-scrolled .sticky-glass-header > div:nth-child(2) {
+            margin-top: 8px !important;
         }
 
         #dynamic-layer-2-title {
@@ -644,16 +660,17 @@
             box-shadow: 0 -8px 24px var(--shadow-layer3); 
             overflow: hidden; 
             z-index: 15; 
-            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.25s ease;
         }
 
         body.app-scrolled .layer-3-container {
              transform: translateY(var(--header-shift)) translateZ(0);
+             border-radius: 0;
         }
 
                        .view-section { 
             position: absolute; top: 0; bottom: 0; left: 0; right: 0; 
-            padding: 16px 16px calc(140px + env(safe-area-inset-bottom, 0px)) 16px; /* TIGHTENED */
+            padding: 0 16px calc(140px + env(safe-area-inset-bottom, 0px)) 16px; /* Flush top for sticky headers */
             display: none; 
             overflow-y: auto; 
             -webkit-overflow-scrolling: touch; 
@@ -662,6 +679,7 @@
 
 
         .view-section.active { display: block; }
+        .view-section > :first-child:not(.sticky-glass-header) { margin-top: 16px; }
         
         /* 1. SMOOTH TAB TRANSITIONS */
         .view-section.slide-anim { animation: tabFadeSlide 0.35s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
